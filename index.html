@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACT 01 // SUPERVISORY TRANSACTION MONITOR</title>
+    <!-- Google Fonts: Space Grotesk (headings), Outfit (body), JetBrains Mono (labels/code) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- ApexCharts CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <!-- Dashboard Data (local file) -->
+    <script src="dashboard_data.js"></script>
+    <style>
+        :root {
+            /* Catppuccin Mocha Palette */
+            --ctp-rosewater: #f5e0dc;
+            --ctp-flamingo: #f2cdcd;
+            --ctp-pink: #f5c2e7;
+            --ctp-mauve: #cba6f7;
+            --ctp-red: #f38ba8;
+            --ctp-maroon: #eba0ac;
+            --ctp-peach: #fab387;
+            --ctp-yellow: #f9e2af;
+            --ctp-green: #a6e3a1;
+            --ctp-teal: #94e2d5;
+            --ctp-sky: #89dceb;
+            --ctp-sapphire: #74c7ec;
+            --ctp-blue: #89b4fa;
+            --ctp-lavender: #b4befe;
+            --ctp-text: #cdd6f4;
+            --ctp-subtext1: #bac2de;
+            --ctp-subtext0: #a6adc8;
+            --ctp-overlay2: #9399b2;
+            --ctp-overlay1: #7f849c;
+            --ctp-overlay0: #6c7086;
+            --ctp-surface2: #585b70;
+            --ctp-surface1: #45475a;
+            --ctp-surface0: #313244;
+            --ctp-base: #1e1e2e;
+            --ctp-mantle: #181825;
+            --ctp-crust: #11111b;
+
+            /* Design Mapping */
+            --bg-base: var(--ctp-crust);
+            --bg-surface: var(--ctp-base);
+            --bg-card: rgba(30, 30, 46, 0.7); /* Base background with opacity */
+            --border-color: var(--ctp-surface1);
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Outfit', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--ctp-text);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            padding: 2.5rem;
+            line-height: 1.6;
+            background-image: 
+                radial-gradient(circle at 5% 15%, rgba(203, 166, 247, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 95% 85%, rgba(137, 180, 250, 0.05) 0%, transparent 40%);
+            background-attachment: fixed;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Manga screentone overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(108, 112, 134, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Diagonal Speed Line Accents */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                118deg,
+                transparent,
+                transparent 40px,
+                rgba(203, 166, 247, 0.015) 40px,
+                rgba(203, 166, 247, 0.015) 41px
+            );
+        }
+
+        .dashboard-container {
+            max-width: 1550px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Header (Unique Manga Chapter Title Style) */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.75rem 2.5rem;
+            background: var(--bg-card);
+            border: 3px solid var(--ctp-text);
+            border-radius: 0px; /* Sharp Manga panels */
+            box-shadow: 8px 8px 0px var(--ctp-text);
+            position: relative;
+            transform: skew(-2deg); /* Dynamic angle */
+        }
+
+        header::before {
+            content: 'SYSTEM STATUS: ENGAGED';
+            position: absolute;
+            top: -14px;
+            left: 20px;
+            background: var(--ctp-mauve);
+            color: var(--ctp-crust);
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.15rem 0.6rem;
+            border: 2px solid var(--ctp-text);
+        }
+
+        .logo-section h1 {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--ctp-text);
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+        }
+
+        .logo-section h1 span {
+            color: var(--ctp-mauve);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+            border: 2px solid var(--ctp-text);
+            padding: 0.1rem 0.5rem;
+            background: var(--ctp-base);
+            box-shadow: 2px 2px 0px var(--ctp-text);
+        }
+
+        .logo-section p {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--ctp-subtext0);
+            letter-spacing: 2px;
+            margin-top: 6px;
+        }
+
+        .header-meta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .badge-live {
+            font-family: var(--font-mono);
+            background: var(--ctp-green);
+            color: var(--ctp-crust);
+            border: 2px solid var(--ctp-text);
+            padding: 0.4rem 1rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            box-shadow: 3px 3px 0px var(--ctp-text);
+            text-transform: uppercase;
+        }
+
+        /* KPI Panel Grid (Dynamic asymmetric blocks) */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.75rem;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 2px solid var(--ctp-text);
+            border-radius: 0px;
+            padding: 1.5rem;
+            box-shadow: 5px 5px 0px var(--ctp-text);
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card:hover {
+            transform: translate(-3px, -3px);
+            box-shadow: 8px 8px 0px var(--ctp-mauve);
+        }
+
+        .kpi-card.critical {
+            border-color: var(--ctp-red);
+            box-shadow: 5px 5px 0px var(--ctp-red);
+        }
+        .kpi-card.critical:hover {
+            box-shadow: 8px 8px 0px var(--ctp-text);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--ctp-text);
+        }
+        .kpi-card.volume::before { background: var(--ctp-blue); }
+        .kpi-card.value::before { background: var(--ctp-teal); }
+        .kpi-card.anomalies::before { background: var(--ctp-red); }
+        .kpi-card.etl::before { background: var(--ctp-peach); }
+
+        .kpi-index {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--ctp-subtext0);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .kpi-title {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--ctp-subtext1);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .kpi-value {
+            font-family: var(--font-display);
+            font-size: 2.25rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--ctp-text);
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-subtext {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--ctp-subtext0);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .trend-up { color: var(--ctp-green); font-weight: 700; }
+        .trend-down { color: var(--ctp-red); font-weight: 700; }
+
+        /* Main Workspace Split Layout */
+        .dashboard-main {
+            display: grid;
+            grid-template-columns: 2.2fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Large Chart Section (Manga Panel box) */
+        .chart-section {
+            background: var(--bg-card);
+            border: 2px solid var(--ctp-text);
+            border-radius: 0px;
+            padding: 2rem;
+            box-shadow: 6px 6px 0px var(--ctp-text);
+            position: relative;
+        }
+
+        /* Corner accents for panel feel */
+        .chart-section::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 15px;
+            height: 15px;
+            background: var(--ctp-text);
+            clip-path: polygon(100% 0, 0 100%, 100% 100%);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px dashed var(--ctp-surface2);
+            padding-bottom: 1rem;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--ctp-text);
+            text-transform: uppercase;
+        }
+
+        .section-title span {
+            color: var(--ctp-mauve);
+        }
+
+        .section-subtitle {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--ctp-subtext0);
+            margin-top: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-reset {
+            font-family: var(--font-mono);
+            background: var(--ctp-base);
+            border: 2px solid var(--ctp-text);
+            color: var(--ctp-text);
+            padding: 0.4rem 1.2rem;
+            border-radius: 0px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 3px 3px 0px var(--ctp-text);
+            transition: all 0.15s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-reset:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 5px 5px 0px var(--ctp-mauve);
+            color: var(--ctp-mauve);
+            border-color: var(--ctp-mauve);
+        }
+
+        /* Right Panel Cards */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .panel-card {
+            background: var(--bg-card);
+            border: 2px solid var(--ctp-text);
+            border-radius: 0px;
+            padding: 1.75rem;
+            box-shadow: 6px 6px 0px var(--ctp-text);
+            position: relative;
+        }
+
+        /* Systems share lists */
+        .system-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding: 0.75rem 1.25rem;
+            background: var(--ctp-base);
+            border: 2px solid var(--ctp-surface2);
+            border-radius: 0px;
+            transition: all 0.2s ease;
+        }
+
+        .system-item:hover {
+            transform: translateX(4px);
+            border-color: var(--ctp-blue);
+        }
+
+        .system-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .system-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 0px; /* Sharp dots */
+            transform: rotate(45deg);
+        }
+
+        .sys-rtgs { background: var(--ctp-blue); }
+        .sys-ach { background: var(--ctp-teal); }
+        .sys-card { background: var(--ctp-peach); }
+
+        .system-name {
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--ctp-text);
+            text-transform: uppercase;
+        }
+
+        .system-stats {
+            text-align: right;
+        }
+
+        .sys-vol {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--ctp-text);
+        }
+
+        .sys-val {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            color: var(--ctp-subtext0);
+        }
+
+        /* ETL details grid styling */
+        .etl-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .etl-stat-item {
+            padding: 1rem 0.5rem;
+            background: var(--ctp-base);
+            border: 2px solid var(--ctp-surface2);
+            border-radius: 0px;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .etl-stat-item:hover {
+            border-color: var(--ctp-peach);
+        }
+
+        .etl-stat-val {
+            font-family: var(--font-mono);
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--ctp-mauve);
+        }
+
+        .etl-stat-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--ctp-subtext0);
+            margin-top: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        /* Exception table log styling */
+        .exception-table-wrapper {
+            background: var(--bg-card);
+            border: 2px solid var(--ctp-text);
+            border-radius: 0px;
+            padding: 2rem;
+            box-shadow: 6px 6px 0px var(--ctp-text);
+            margin-bottom: 2rem;
+        }
+
+        .table-scroll {
+            max-height: 380px;
+            overflow-y: auto;
+            margin-top: 1.25rem;
+            border: 2px solid var(--ctp-text);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        th {
+            font-family: var(--font-mono);
+            color: var(--ctp-text);
+            font-weight: 700;
+            padding: 0.9rem 1.25rem;
+            background: var(--ctp-base);
+            border-bottom: 2px solid var(--ctp-text);
+            text-transform: uppercase;
+            font-size: 0.72rem;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--ctp-surface1);
+            vertical-align: middle;
+            font-family: var(--font-body);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(49, 50, 68, 0.3);
+        }
+
+        .severity-badge {
+            font-family: var(--font-mono);
+            display: inline-block;
+            padding: 0.25rem 0.6rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: 2px solid var(--ctp-text);
+            border-radius: 0px;
+            box-shadow: 2px 2px 0px var(--ctp-text);
+        }
+
+        .severity-badge.critical {
+            background: var(--ctp-red);
+            color: var(--ctp-crust);
+        }
+
+        .severity-badge.warning {
+            background: var(--ctp-peach);
+            color: var(--ctp-crust);
+        }
+
+        .btn-drill {
+            font-family: var(--font-mono);
+            background: var(--ctp-base);
+            border: 2px solid var(--ctp-text);
+            color: var(--ctp-text);
+            padding: 0.35rem 0.8rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 2px 2px 0px var(--ctp-text);
+            transition: all 0.15s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-drill:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0px var(--ctp-blue);
+            color: var(--ctp-blue);
+            border-color: var(--ctp-blue);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--ctp-mantle);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--ctp-surface2);
+            border: 2px solid var(--ctp-mantle);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--ctp-text);
+        }
+
+        /* Highlight animation for table rows on drill-through */
+        .highlight-row {
+            animation: highlightFlash 1.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        @keyframes highlightFlash {
+            0% { background: rgba(203, 166, 247, 0.4); }
+            100% { background: transparent; }
+        }
+        /* Tab Controls Styling */
+        .tabs-header {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--ctp-surface1);
+        }
+
+        .tab-btn {
+            font-family: var(--font-display);
+            background: transparent;
+            border: none;
+            color: var(--ctp-subtext0);
+            padding: 0.6rem 1.25rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--ctp-text);
+        }
+
+        .tab-btn.active {
+            color: var(--ctp-mauve);
+            border-bottom: 3px solid var(--ctp-mauve);
+            margin-bottom: -2px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header>
+            <div class="logo-section">
+                <h1>ACT 01 // SUPERVISORY TRANSACTION MONITOR <span>v1.0</span></h1>
+                <p>AUTONOMOUS ETL PIPELINE & TIME-SERIES MODEL PREDICTIONS</p>
+            </div>
+            <div class="header-meta">
+                <span class="badge-live">Supervisory Engine Live</span>
+            </div>
+        </header>
+
+        <!-- KPI Grid -->
+        <div class="kpi-grid">
+            <div class="kpi-card volume">
+                <span class="kpi-index">[01]</span>
+                <div class="kpi-title">Cleaned Transaction Vol</div>
+                <div class="kpi-value" id="kpi-volume">0</div>
+                <div class="kpi-subtext">
+                    <span class="trend-up">▲ 100% Reconciled</span>
+                </div>
+            </div>
+            <div class="kpi-card value">
+                <span class="kpi-index">[02]</span>
+                <div class="kpi-title">Reconciled Value (USD)</div>
+                <div class="kpi-value" id="kpi-value-usd">$0.00 M</div>
+                <div class="kpi-subtext">
+                    <span class="trend-up">▲ Multi-stream Reconciled</span>
+                </div>
+            </div>
+            <div class="kpi-card anomalies critical" id="kpi-anomalies-card">
+                <span class="kpi-index">[03]</span>
+                <div class="kpi-title">Anomaly Flags (3σ)</div>
+                <div class="kpi-value" style="color: var(--ctp-red)" id="kpi-anomalies">0</div>
+                <div class="kpi-subtext">
+                    <span class="trend-down" id="kpi-drops-text">0 Systemic Drops</span>
+                </div>
+            </div>
+            <div class="kpi-card etl">
+                <span class="kpi-index">[04]</span>
+                <div class="kpi-title">ETL Health Rate</div>
+                <div class="kpi-value" id="kpi-etl-health">99.8%</div>
+                <div class="kpi-subtext">
+                    <span class="trend-up">● Stable Pipeline</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace split -->
+        <div class="dashboard-main">
+            <!-- Chart Section -->
+            <div class="chart-section">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">Systemic Anomaly Detection & 30-Day Predictive Forecast</div>
+                        <div class="section-subtitle">Aggregate Daily Transaction Volumes, Forecast Trend & 3σ Prediction Bounds</div>
+                    </div>
+                    <button class="btn-reset" onclick="resetChartZoom()">Reset View</button>
+                </div>
+                <!-- Main Area Chart -->
+                <div id="volume-chart" style="min-height: 400px;"></div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="right-panel">
+                <!-- System breakdown -->
+                <div class="panel-card">
+                    <div class="section-header" style="margin-bottom: 1rem; padding-bottom: 0.5rem;">
+                        <div class="section-title" style="font-size: 1.1rem; color: var(--ctp-teal);">Source Share</div>
+                    </div>
+                    <div id="system-share-chart" style="min-height: 180px;"></div>
+                    <div id="system-list">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- ETL Logs -->
+                <div class="panel-card">
+                    <div class="section-header" style="margin-bottom: 0.5rem; padding-bottom: 0.5rem;">
+                        <div class="section-title" style="font-size: 1.1rem; color: var(--ctp-peach);">ETL Run Audit</div>
+                    </div>
+                    <p style="font-size: 0.72rem; color: var(--ctp-subtext0); margin-bottom: 0.85rem; font-family: var(--font-mono); font-weight: 700;">
+                        PIPELINE STATUS: SUCCESS
+                    </p>
+                    <div class="etl-detail-grid">
+                        <div class="etl-stat-item">
+                            <div class="etl-stat-val" id="etl-raw-tx">0</div>
+                            <div class="etl-stat-label">Raw Ingested</div>
+                        </div>
+                        <div class="etl-stat-item">
+                            <div class="etl-stat-val" id="etl-dups">0</div>
+                            <div class="etl-stat-label">Dups Cut</div>
+                        </div>
+                        <div class="etl-stat-item">
+                            <div class="etl-stat-val" id="etl-neg">0</div>
+                            <div class="etl-stat-label">Negatives Cut</div>
+                        </div>
+                        <div class="etl-stat-item">
+                            <div class="etl-stat-val" id="etl-null">0</div>
+                            <div class="etl-stat-label">Imputed</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exceptions & Quality Logs Section -->
+        <div class="exception-table-wrapper">
+            <div class="tabs-header">
+                <button class="tab-btn active" onclick="switchTab('exceptions-tab', this)">ACT 01 // Model Exceptions</button>
+                <button class="tab-btn" onclick="switchTab('audit-tab', this)">ACT 02 // ETL Data Ingestion Audit</button>
+            </div>
+            
+            <!-- Tab 1: Exceptions -->
+            <div id="exceptions-tab" class="tab-content active">
+                <div class="section-header" style="margin-bottom: 0.75rem;">
+                    <div>
+                        <div class="section-title" style="color: var(--ctp-red); font-size: 1.1rem;">Supervisory Exception Logs</div>
+                        <div class="section-subtitle">Outlier movements and systemic drops flagged by the 3σ rolling model boundary</div>
+                    </div>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Actual Volume</th>
+                                <th>Predicted Baseline</th>
+                                <th>Deviation %</th>
+                                <th>Severity</th>
+                                <th>Action Details</th>
+                                <th>Drill-Through</th>
+                            </tr>
+                        </thead>
+                        <tbody id="exception-rows">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Tab 2: ETL Audit -->
+            <div id="audit-tab" class="tab-content">
+                <div class="section-header" style="margin-bottom: 0.75rem;">
+                    <div>
+                        <div class="section-title" style="color: var(--ctp-peach); font-size: 1.1rem;">Data Quality Validation Audit Logs</div>
+                        <div class="section-subtitle">Rejected duplicates, invalid negative values, and imputed null columns logged by the ETL rules</div>
+                    </div>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>System Stream</th>
+                                <th>Field Name</th>
+                                <th>Validation Error Type</th>
+                                <th>Offending Input Value</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-rows">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ponytail: client-side interaction scripting using raw JS & ApexCharts.
+        
+        let chartInstance = null;
+
+        // Formatter functions
+        function formatNumber(num) {
+            return new Intl.NumberFormat().format(num);
+        }
+
+        // Safe date parsing to UTC timestamp
+        function parseToTimestamp(dateStr) {
+            const parts = dateStr.split('-');
+            return Date.UTC(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+        }
+
+        // Initialize dashboard UI
+        document.addEventListener("DOMContentLoaded", () => {
+            if (typeof DASHBOARD_DATA === "undefined") {
+                console.error("DASHBOARD_DATA is missing. Run pipeline.py first.");
+                alert("Error: dashboard_data.js not found. Please run the pipeline script first!");
+                return;
+            }
+
+            loadKPIs();
+            renderMainChart();
+            renderSystemShare();
+            loadETLStats();
+            loadExceptionsTable();
+            loadAuditLogs();
+        });
+
+        function loadKPIs() {
+            const sum = DASHBOARD_DATA.summary;
+            document.getElementById("kpi-volume").textContent = formatNumber(sum.totalVolumeCleaned);
+            document.getElementById("kpi-value-usd").textContent = "$" + formatNumber(sum.totalValueCleaned_M) + " M";
+            
+            const anomalyKpi = document.getElementById("kpi-anomalies");
+            anomalyKpi.textContent = sum.anomalyCount;
+            
+            const dropsText = document.getElementById("kpi-drops-text");
+            dropsText.textContent = `${sum.criticalDropCount} Critical Drops`;
+            
+            // Adjust card color based on anomalies
+            if (sum.criticalDropCount > 0) {
+                const card = document.getElementById("kpi-anomalies-card");
+                card.style.borderColor = "var(--ctp-red)";
+                card.style.boxShadow = "6px 6px 0px var(--ctp-red)";
+                card.style.background = "rgba(243, 139, 168, 0.08)";
+            }
+        }
+
+        function loadETLStats() {
+            const stats = DASHBOARD_DATA.etlStats;
+            document.getElementById("etl-raw-tx").textContent = formatNumber(stats.raw_tx_records);
+            document.getElementById("etl-dups").textContent = formatNumber(stats.duplicates_removed);
+            document.getElementById("etl-neg").textContent = formatNumber(stats.negative_values_removed);
+            document.getElementById("etl-null").textContent = formatNumber(stats.null_values_imputed);
+        }
+
+        function renderMainChart() {
+            const data = DASHBOARD_DATA.chartData;
+            
+            // Prepare Series
+            const actualSeries = [];
+            const forecastSeries = [];
+            const upperBand = [];
+            const lowerBand = [];
+            const anomalyPoints = [];
+
+            data.forEach(item => {
+                const ts = parseToTimestamp(item.Date);
+                
+                if (item.IsForecast === 0) {
+                    actualSeries.push([ts, item.Volume]);
+                    
+                    // If anomaly occurs, record it for plotting separately
+                    if (item.Anomaly !== 0) {
+                        anomalyPoints.push({
+                            x: ts,
+                            y: item.Volume,
+                            marker: {
+                                size: 6,
+                                fillColor: item.Anomaly === -1 ? '#f38ba8' : '#f9e2af', // Catppuccin Red or Yellow
+                                strokeColor: '#1e1e2e',
+                                strokeWidth: 2
+                            },
+                            label: {
+                                borderColor: '#cdd6f4',
+                                style: {
+                                    color: '#11111b',
+                                    background: item.Anomaly === -1 ? '#f38ba8' : '#f9e2af',
+                                    fontWeight: 'bold',
+                                    fontSize: '10px',
+                                    fontFamily: 'JetBrains Mono'
+                                },
+                                text: item.Anomaly === -1 ? 'DROP' : 'SPIKE'
+                            }
+                        });
+                    }
+                }
+                
+                // Forecast line covers both historical predictions and out-of-sample forecast
+                forecastSeries.push([ts, Math.round(item.Predicted_Volume)]);
+                
+                // Prediction boundaries span the full length
+                upperBand.push([ts, Math.round(item.Upper_Threshold)]);
+                lowerBand.push([ts, Math.round(item.Lower_Threshold)]);
+            });
+
+            // Series mapping
+            const series = [
+                {
+                    name: 'Actual Volume',
+                    data: actualSeries
+                },
+                {
+                    name: 'Forecast Model Trend',
+                    data: forecastSeries
+                },
+                {
+                    name: 'Upper Prediction Band (3σ)',
+                    data: upperBand
+                },
+                {
+                    name: 'Lower Prediction Band (3σ)',
+                    data: lowerBand
+                }
+            ];
+
+            const options = {
+                series: series,
+                chart: {
+                    height: 400,
+                    type: 'line',
+                    background: 'transparent',
+                    fontFamily: 'Outfit, sans-serif',
+                    toolbar: {
+                        show: true,
+                        autoSelected: 'zoom',
+                        tools: {
+                            download: false,
+                            selection: true,
+                            zoom: true,
+                            zoomin: true,
+                            zoomout: true,
+                            pan: true,
+                            reset: true
+                        }
+                    },
+                    zoom: {
+                        enabled: true
+                    }
+                },
+                stroke: {
+                    width: [3, 2.5, 1, 1],
+                    curve: 'smooth',
+                    dashArray: [0, 4, 6, 6]
+                },
+                // Catppuccin Colors: Blue (Actual), Mauve (Forecast), Peach (Upper), Maroon (Lower)
+                colors: ['#89b4fa', '#cba6f7', '#fab387', '#eba0ac'],
+                theme: {
+                    mode: 'dark'
+                },
+                grid: {
+                    borderColor: 'rgba(69, 71, 90, 0.25)',
+                    xaxis: {
+                        lines: {
+                            show: false
+                        }
+                    }
+                },
+                annotations: {
+                    points: anomalyPoints
+                },
+                xaxis: {
+                    type: 'datetime',
+                    labels: {
+                        style: {
+                            colors: '#a6adc8',
+                            fontFamily: 'JetBrains Mono'
+                        }
+                    }
+                },
+                yaxis: {
+                    labels: {
+                        style: {
+                            colors: '#a6adc8',
+                            fontFamily: 'JetBrains Mono'
+                        },
+                        formatter: function(val) {
+                            return formatNumber(Math.round(val));
+                        }
+                    },
+                    title: {
+                        text: 'Daily Transaction Volume',
+                        style: {
+                            color: '#bac2de',
+                            fontWeight: 500
+                        }
+                    }
+                },
+                tooltip: {
+                    shared: true,
+                    x: {
+                        format: 'dd MMM yyyy'
+                    },
+                    theme: 'dark',
+                    style: {
+                        fontSize: '12px',
+                        fontFamily: 'Outfit'
+                    }
+                },
+                legend: {
+                    position: 'top',
+                    horizontalAlign: 'right',
+                    labels: {
+                        colors: '#cdd6f4'
+                    },
+                    fontFamily: 'Outfit'
+                }
+            };
+
+            chartInstance = new ApexCharts(document.querySelector("#volume-chart"), options);
+            chartInstance.render();
+        }
+
+        function renderSystemShare() {
+            const share = DASHBOARD_DATA.systemBreakdown;
+            const systems = Object.keys(share);
+            const volumes = systems.map(sys => share[sys].Volume);
+
+            // Pie chart
+            const options = {
+                chart: {
+                    type: 'donut',
+                    height: 180,
+                    background: 'transparent',
+                    fontFamily: 'Outfit, sans-serif'
+                },
+                theme: {
+                    mode: 'dark'
+                },
+                stroke: {
+                    colors: ['#1e1e2e'],
+                    width: 2
+                },
+                colors: ['#89b4fa', '#94e2d5', '#fab387'],
+                series: volumes,
+                labels: systems,
+                legend: {
+                    show: false
+                },
+                dataLabels: {
+                    enabled: false
+                },
+                plotOptions: {
+                    pie: {
+                        donut: {
+                            size: '72%',
+                            labels: {
+                                show: true,
+                                name: {
+                                    show: true,
+                                    fontSize: '0.75rem',
+                                    color: '#a6adc8',
+                                    fontFamily: 'Outfit'
+                                },
+                                value: {
+                                    show: true,
+                                    fontSize: '1.25rem',
+                                    fontWeight: 700,
+                                    color: '#cdd6f4',
+                                    fontFamily: 'Space Grotesk',
+                                    formatter: function(val) {
+                                        return formatNumber(val);
+                                    }
+                                },
+                                total: {
+                                    show: true,
+                                    label: 'Total Vol',
+                                    color: '#a6adc8',
+                                    formatter: function(w) {
+                                        return formatNumber(w.globals.seriesTotals.reduce((a, b) => a + b, 0));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+
+            const chart = new ApexCharts(document.querySelector("#system-share-chart"), options);
+            chart.render();
+
+            // Populate system info list
+            const listEl = document.getElementById("system-list");
+            listEl.innerHTML = '';
+            
+            systems.forEach((sys, idx) => {
+                const sysClass = sys === "RTGS" ? "sys-rtgs" : (sys === "ACH" ? "sys-ach" : "sys-card");
+                const item = document.createElement("div");
+                item.className = "system-item";
+                item.innerHTML = `
+                    <div class="system-meta">
+                        <span class="system-dot ${sysClass}"></span>
+                        <span class="system-name">${sys} Network</span>
+                    </div>
+                    <div class="system-stats">
+                        <div class="sys-vol">${formatNumber(share[sys].Volume)}</div>
+                        <div class="sys-val">$${formatNumber(Math.round(share[sys].Value_M_USD))}M settled</div>
+                    </div>
+                `;
+                listEl.appendChild(item);
+            });
+        }
+
+        function loadExceptionsTable() {
+            const exceptions = DASHBOARD_DATA.exceptions;
+            const tbody = document.getElementById("exception-rows");
+            tbody.innerHTML = '';
+
+            // Sort anomalies descending by date (most recent first)
+            const sorted = [...exceptions].sort((a, b) => new Date(b.Date) - new Date(a.Date));
+
+            sorted.forEach(ex => {
+                const tr = document.createElement("tr");
+                tr.id = `exception-${ex.Date}`;
+                
+                const deviation = ((ex.Volume - ex.Predicted_Volume) / ex.Predicted_Volume * 100).toFixed(1);
+                const sevClass = ex.Severity.toLowerCase();
+                const sign = deviation > 0 ? "+" : "";
+
+                tr.innerHTML = `
+                    <td><strong style="font-family: var(--font-mono); color: var(--ctp-lavender);">${ex.Date}</strong></td>
+                    <td style="font-family: var(--font-mono); font-weight: 600;">${formatNumber(ex.Volume)}</td>
+                    <td style="font-family: var(--font-mono); color: var(--ctp-subtext0);">${formatNumber(Math.round(ex.Predicted_Volume))}</td>
+                    <td style="font-family: var(--font-mono); font-weight: 700; color: ${deviation < 0 ? 'var(--ctp-red)' : 'var(--ctp-peach)'}">${sign}${deviation}%</td>
+                    <td><span class="severity-badge ${sevClass}">${ex.Severity}</span></td>
+                    <td>${ex.Description}</td>
+                    <td><button class="btn-drill" onclick="drillThrough('${ex.Date}')">Focus</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function loadAuditLogs() {
+            const errors = DASHBOARD_DATA.validationErrors || [];
+            const tbody = document.getElementById("audit-rows");
+            tbody.innerHTML = '';
+
+            errors.forEach(err => {
+                const tr = document.createElement("tr");
+                const typeClass = err.ErrorType.includes("Rejected") ? "trend-down" : "trend-up";
+                tr.innerHTML = `
+                    <td><strong style="font-family: var(--font-mono); color: var(--ctp-lavender);">${err.Date}</strong></td>
+                    <td><span style="font-family: var(--font-mono); font-weight: 600;">${err.System}</span></td>
+                    <td style="font-family: var(--font-mono); color: var(--ctp-blue);">${err.Field}</td>
+                    <td class="${typeClass}" style="font-family: var(--font-mono); font-weight: bold;">${err.ErrorType}</td>
+                    <td style="font-family: var(--font-mono); color: var(--ctp-subtext0);">${err.OffendingValue}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function switchTab(tabId, btnEl) {
+            // Hide all tab content
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            // Deactivate all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(tabId).classList.add('active');
+            // Activate selected tab button
+            btnEl.classList.add('active');
+        }
+
+        // Drill-through focus handler: centers and zooms the chart to a +/- 10 day window around the exception date
+        function drillThrough(dateStr) {
+            const targetTime = parseToTimestamp(dateStr);
+            const margin = 10 * 24 * 60 * 60 * 1000; // 10 days in ms
+            
+            if (chartInstance) {
+                chartInstance.zoomX(targetTime - margin, targetTime + margin);
+                
+                // Highlight row in table for visual feedback
+                const row = document.getElementById(`exception-${dateStr}`);
+                if (row) {
+                    row.classList.remove("highlight-row");
+                    void row.offsetWidth; // Trigger reflow
+                    row.classList.add("highlight-row");
+                    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        }
+
+        function resetChartZoom() {
+            if (chartInstance) {
+                const dates = DASHBOARD_DATA.chartData.map(d => parseToTimestamp(d.Date));
+                const minDate = Math.min(...dates);
+                const maxDate = Math.max(...dates);
+                chartInstance.zoomX(minDate, maxDate);
+            }
+        }
+    </script>
+</body>
+</html>
