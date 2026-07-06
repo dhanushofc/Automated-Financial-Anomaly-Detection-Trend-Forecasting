@@ -1,4 +1,4 @@
-# Act 01 // Supervisory Financial Transaction & Forecast Monitor
+# Supervisory Financial Transaction & Forecast Monitor
 
 An end-to-end automated pipeline that simulates, cleans, and forecasts multi-source financial transactional datasets to autonomously detect systemic risk and outlier transaction drop events.
 
